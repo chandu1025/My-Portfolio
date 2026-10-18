@@ -50,7 +50,7 @@ export const PROFILE = {
   phone: '+919347731913',
   whatsappNumber: '919347731913',
 
-  location: 'Tirupati, India',
+  location: 'Benguluru, India',
 
   linkedin: 'https://www.linkedin.com/in/gnana-chandra/',
   github: 'https://github.com/chandu1025',
