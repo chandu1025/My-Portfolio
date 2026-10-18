@@ -20,7 +20,7 @@ import { PROFILE } from '../data';
         </h1>
 
         <p class="hero-role">
-          Angular Frontend Developer based in Tirupati. Trained as an electronics engineer,
+          Angular Frontend Developer based in Bengaluru. Trained as an electronics engineer,
           now crafting performant, reactive web applications with Angular 19 and TypeScript.
         </p>
 
