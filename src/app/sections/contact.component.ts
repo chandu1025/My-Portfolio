@@ -9,7 +9,7 @@ import {
 import { PROFILE } from '../data';
 import { RevealDirective } from '../shared/reveal.directive';
 
-// Your Formspree form ID (without spaces)
+// Formspree form ID
 const FORMSPREE_ID = 'mwlvnrbv';
 const FORM_ENDPOINT = `https://formspree.io/f/${FORMSPREE_ID}`;
 
@@ -213,14 +213,15 @@ type Status = 'idle' | 'sending' | 'sent' | 'error';
           <div role="status" aria-live="polite">
             @if (status() === 'sent') {
               <p class="form-note">
-                Message sent. Thank you, I'll get back to you soon.
+                Message sent successfully. Thank you!
+                I'll get back to you soon.
               </p>
             }
 
             @if (status() === 'error') {
               <p class="form-note error">
-                The message didn't send. Please try again or email
-                {{ profile.email }} directly.
+                The message couldn't be sent.
+                Please try again or email {{ profile.email }} directly.
               </p>
             }
           </div>
@@ -239,7 +240,7 @@ export class ContactComponent {
     name: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
 
-    // Optional phone number: digits, spaces, hyphens and optional +
+    // Optional phone number
     phone: [
       '',
       [Validators.pattern(/^\+?[0-9][0-9\s-]{5,17}[0-9]$/)],
@@ -247,7 +248,7 @@ export class ContactComponent {
 
     message: ['', [Validators.required, Validators.minLength(10)]],
 
-    // Honeypot: should remain empty
+    // Honeypot must remain empty
     website: [''],
   });
 
@@ -258,38 +259,23 @@ export class ContactComponent {
   async submit(): Promise<void> {
     const v = this.form.getRawValue();
 
-    // Silently reject submissions that fill the honeypot.
+    // Reject bot submissions
     if (v.website) {
       return;
     }
 
+    // Validate form fields
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
-    // Prevent duplicate submissions while a request is in progress.
+    // Prevent duplicate submissions
     if (this.status() === 'sending') {
       return;
     }
 
-    // Fallback if Formspree has not been configured.
-    if (!FORMSPREE_ID || FORMSPREE_ID === 'mwlvnrbv') {
-      const subject = encodeURIComponent(
-        `Portfolio inquiry from ${v.name}`,
-      );
-
-      const body = encodeURIComponent(
-        `${v.message}\n\nName: ${v.name}\nEmail: ${v.email}${v.phone ? `\nMobile: ${v.phone}` : ''
-        }`,
-      );
-
-      window.location.href =
-        `mailto:${this.profile.email}?subject=${subject}&body=${body}`;
-
-      return;
-    }
-
+    // Submit directly to Formspree — no mailto redirect
     this.status.set('sending');
 
     try {
@@ -310,7 +296,9 @@ export class ContactComponent {
       });
 
       if (!response.ok) {
-        throw new Error('Form submission failed');
+        const errorText = await response.text();
+        console.error('Formspree response:', errorText);
+        throw new Error(`Form submission failed: ${response.status}`);
       }
 
       this.status.set('sent');
