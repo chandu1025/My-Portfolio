@@ -56,7 +56,7 @@ export const PROFILE = {
   github: 'https://github.com/chandu1025',
   instagram: 'https://www.instagram.com/chandu_jetty/',
 
-  resume: '/assets/resume.pdf',
+resume: '/Gnana_Chandra_Resume.pdf'
 };
 
 
